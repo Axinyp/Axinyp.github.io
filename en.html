@@ -49,12 +49,13 @@ r.querySelector('.rigmenu span').textContent=(eng?'Drag · ':'拖动 · ')+degre
 const panel=r.querySelector('.graphics'),mode=panel.querySelector('select'),status=panel.querySelector('small'),motion=matchMedia('(prefers-reduced-motion: reduce)'),gpu=document.createElement('canvas');gpu.className='gpu';gpu.setAttribute('aria-hidden','true');cv.before(gpu);
 const hud=document.createElementNS('http://www.w3.org/2000/svg','svg');
 hud.setAttribute('viewBox','0 0 600 405');hud.setAttribute('aria-hidden','true');hud.classList.add('chipHud');cv.after(hud);
-hud.innerHTML=['I/O','WPF','API','AI'].map((label,i)=>`<g fill="${colors[i]}" stroke="${colors[i]}"><path fill="none" stroke-width="1.6"/><circle r="2.6"/><circle r="3.6" stroke="#081827"/><g stroke="none"><rect x="-25" y="-11" width="50" height="22" rx="5" fill="#061225"/><text y="6" text-anchor="middle">${label}</text></g></g>`).join('');
-const annotations=hud.children,widths=[0,0,0,0];
+hud.innerHTML=['I/O','WPF','API','AI'].map((label,i)=>`<g fill="${colors[i]}" stroke="${colors[i]}"><path fill="none" stroke-width="1.6"/><circle r="2.6"/><circle r="3.6" stroke="#081827"/><g stroke="none"><rect x="-25" y="-11" width="50" height="22" rx="5" fill="#061225"/><text y="6" text-anchor="middle">${label}</text></g><g fill="none" stroke-linecap="round" style="display:none"><path pathLength="100" stroke-dasharray="18 182" stroke-width="7" opacity=".32"/><path pathLength="100" stroke-dasharray="12 188" stroke-width="3" stroke="white"/></g></g>`).join('');
+const annotations=[...hud.children],widths=[0,0,0,0];
 const measure=new ResizeObserver(()=>{if(!cv.clientWidth)return;keys.forEach((key,k)=>widths[k]=key.offsetWidth*600/cv.clientWidth);draw()});[cv,...keys].forEach(el=>measure.observe(el));
 const toggles=[...panel.querySelectorAll('input')];let engine=null,loading=false,failed=false,visible=false,raf=0,zoom=1,velocity=[0,0],lastTime=0,prev=0,moved=false,gapNow=64,dragTime=0,clock=0;
 try{let pref=JSON.parse(localStorage.getItem('ax-graphics')||'{}');if(['low','mid','high'].includes(pref.mode))mode.value=pref.mode;toggles.forEach((el,i)=>el.checked=pref.flags?.[i]??(i!==1))}catch{}
-function sync(){let low=mode.value==='low',gl=engine&&!low&&!failed;r.classList.toggle('usinggl',!!gl);status.textContent=gl?'WebGL 3D':failed&&!low?(eng?'Canvas · fallback':'Canvas · 兼容'):'Canvas 2D';toggles.forEach((x,i)=>x.disabled=low||motion.matches||(i===2&&mode.value!=='high'));window.dispatchEvent(new CustomEvent('skysetting',{detail:!low&&toggles[0].checked}));if(low&&engine){engine.dispose();engine=null}if(visible&&!low&&!engine&&!loading&&!failed){if(window.makeStack){try{engine=window.makeStack(gpu,colors)}catch{failed=true}sync();return}loading=true;const js=document.createElement('script');js.src='chip.min.js';js.onload=()=>{loading=false;failed=!window.makeStack;sync()};js.onerror=()=>{failed=true;loading=false;sync()};document.head.append(js)}draw()}
+if(location.hash==='#glow'){mode.value='high';toggles[2].checked=true}
+function sync(){let low=mode.value==='low',gl=engine&&!low&&!failed;r.classList.toggle('usinggl',!!gl);status.textContent=gl?'WebGL 3D':failed&&!low?(eng?'Canvas · fallback':'Canvas · 兼容'):'Canvas 2D';toggles.forEach((x,i)=>x.disabled=low||motion.matches||(i===2&&mode.value!=='high'));window.dispatchEvent(new CustomEvent('skysetting',{detail:!low&&toggles[0].checked}));if(low&&engine){engine.dispose();engine=null}if(visible&&!low&&!engine&&!loading&&!failed){if(window.makeStack){try{engine=window.makeStack(gpu,colors)}catch{failed=true}sync();return}loading=true;const js=document.createElement('script');js.src='chip.min.js?v=612';js.onload=()=>{loading=false;failed=!window.makeStack;sync()};js.onerror=()=>{failed=true;loading=false;sync()};document.head.append(js)}draw()}
 gpu.addEventListener('webglcontextlost',e=>{e.preventDefault();failed=true;sync()});gpu.addEventListener('webglcontextrestored',()=>{failed=false;sync()});
 panel.onchange=()=>{try{localStorage.setItem('ax-graphics',JSON.stringify({mode:mode.value,flags:toggles.map(x=>x.checked)}))}catch{}sync()};motion.addEventListener('change',sync);
 function draw(){if(visible&&!document.hidden&&!raf)raf=requestAnimationFrame(update)}
@@ -64,16 +65,26 @@ function update(t){raf=0;if(!visible||document.hidden)return;let low=mode.value=
  const cp=Math.cos(pitch),sp=Math.sin(pitch),s=zoom*Math.min(1,185/(Math.abs(cp)*(gapNow*1.5+12)+Math.abs(sp)*168));
  if(engine&&!low&&!failed){
    const ratio=mode.value==='high'?2:1.5;
-   const points=engine.render({yaw,pitch,gap:gapNow,zoom:s,active,ratio,t:clock,fx});
+   const phase=(clock/620)%3;
+   const ages=colors.map((_,k)=>(phase-(k%2?3-k:k)+3)%3);
+   const beats=colors.map((_,k)=>Math.exp(-5*Math.min((phase-k+3)%3,(phase+k)%3)));
+   const points=engine.render({yaw,pitch,gap:gapNow,zoom:s,active,ratio,t:clock,fx,beats});
+
    const dir=cp<0?-1:1,face=sp<0?-1:1;
    keys.forEach((key,k)=>{
      const y=202.5+(1.5-k)*dir*Math.min(104,Math.max(42,Math.abs(cp)*gapNow*s));
      key.style.top=y/4.05+'%';key.style.setProperty('--hue',colors[k]);key.setAttribute('aria-pressed',k===active);
      const {edge:[ex,ey],center,front}=points[k],next=points[k+face];
-     const [wire,pin,contact,tag]=annotations[k].children;
+     const [wire,pin,contact,tag,packet]=annotations[k].children;
      const sign=k%2?1:-1,start=300+sign*(294-widths[k]),bend=start-sign*Math.min(29,Math.max(7,sign*(start-ex)*.45));
      wire.setAttribute('d',`M${start+sign*3} ${y} H${bend} L${ex} ${ey}`);
-     pin.setAttribute('cx',bend);pin.setAttribute('cy',y);contact.setAttribute('cx',ex);contact.setAttribute('cy',ey);
+     packet.style.display=fx?'':'none';
+     if(fx){
+       const offset=100+ages[k]*98;
+       packet.style.opacity=ages[k]<1.21?'1':'0';
+       for(const path of packet.children){path.setAttribute('d',wire.getAttribute('d'));path.setAttribute('stroke-dashoffset',offset)}
+     }
+     pin.setAttribute('cx' ,bend);pin.setAttribute('cy',y);contact.setAttribute('cx',ex);contact.setAttribute('cy',ey);
      const toward=dir*face,space=Math.min(Math.abs(front-center)*2,next?(front-next.front)*toward-next.thickness:Infinity);
      tag.style.display=space<21?'none':'';
      tag.setAttribute('transform',`translate(300 ${next?front-toward*space/2:center})`);
@@ -89,6 +100,9 @@ cv.onpointerup=e=>{if(!origin||e.pointerId!==origin[4])return;if(!moved){const r
 function resizeRig(n){zoom=Math.max(.65,Math.min(1.45,zoom+n));draw()}
 cv.addEventListener('wheel',e=>{if(e.ctrlKey||e.metaKey)return;const old=zoom;resizeRig(e.deltaY<0?.08:-.08);if(old!==zoom)e.preventDefault()},{passive:false});r.querySelectorAll('[data-zoom]').forEach(b=>b.onclick=()=>resizeRig(+b.dataset.zoom));
 r.querySelector('.rigmenu').addEventListener('click',()=>velocity=[0,0],true);
+
+
+
 r.querySelectorAll('[data-pitch]').forEach(b=>b.onclick=()=>{pitch+=Number(b.dataset.pitch)*Math.PI/12;draw()});
 controls[0].onclick=()=>{yaw-=Math.PI/9;draw()};controls[1].onclick=()=>{yaw+=Math.PI/9;draw()};function setSpread(value){spread=value;controls[2].setAttribute('aria-pressed',spread);controls[2].textContent=spread?(eng?'Collapse':'合拢'):(eng?'Separate':'拆层');draw()}controls[2].onclick=()=>setSpread(!spread);controls[3].onclick=()=>{yaw=.68;pitch=startPitch;zoom=1;velocity=[0,0];setSpread(false);pick(3)};pick(3);
 })();</script><script>
