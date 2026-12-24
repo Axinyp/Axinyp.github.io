@@ -1,9 +1,15 @@
 (()=>{
 const q=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],en=document.documentElement.lang==='en',t=(cn,us)=>en?us:cn;
 const gear=q('#gear9'),panel=q('#panel9'),mobile=q('#mobileRig'),rig=q('.rig');
-function settings(on){gear.setAttribute('aria-expanded',on);panel.hidden=!on}
-gear.onclick=()=>settings(panel.hidden);document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){settings(false);gear.focus()}});
-mobile.onclick=()=>{const on=rig.classList.toggle('show9');mobile.setAttribute('aria-expanded',on);mobile.textContent=t('探索 3D 技术架构','Explore 3D architecture')+(on?' −':' ＋');dispatchEvent(new Event('resize'))};
+const graphics=panel.querySelector('.graphics'),defaults=document.createElement('button');
+defaults.type='button';defaults.textContent=t('恢复默认','Defaults');graphics.append(defaults);panel.prepend(graphics);
+defaults.onclick=()=>{graphics.querySelector('select').value='high';graphics.querySelectorAll('input').forEach(el=>el.checked=true);graphics.dispatchEvent(new Event('change',{bubbles:true}))};
+gear.title=gear.getAttribute('aria-label');
+function settings(on){gear.setAttribute('aria-expanded',on);gear.textContent=on?'×':'⚙';gear.setAttribute('aria-label',on?t('收起图形设置','Close graphics settings'):gear.title);panel.hidden=!on}
+gear.onclick=()=>settings(panel.hidden);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){settings(false);gear.focus({preventScroll:true})}});
+document.addEventListener('click',e=>{if(!panel.hidden&&!rig.contains(e.target))settings(false)});
+mobile.onclick=()=>{settings(false);const on=rig.classList.toggle('show9');mobile.setAttribute('aria-expanded',on);mobile.textContent=t('探索 3D 技术架构','Explore 3D architecture')+(on?' −':' ＋');dispatchEvent(new Event('resize'))};
 const sections={overview:['jobs','edu'],engineering:['engineering'],ai:['engineering'],product:['engineering']};
 const routes={overview:['jobs','edu','projects','prs','stack','patents'],engineering:['plugin','timeout','demo'],ai:['method','progress','research','tools'],product:['douyin','authorStats','postList','radar84','onePost']};
 const captions={engineering:['01 / ENGINEERING',t('架构与工程','Architecture & Engineering')],ai:['02 / AI WORKFLOW','AI & Agent'],product:['03 / PRODUCT LAB',t('产品实验室','Product Lab')]};
