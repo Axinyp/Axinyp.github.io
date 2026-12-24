@@ -1,0 +1,20 @@
+index load []
+PASS unknown / 2 retries blocked / still unknown
+PASS paid / no second request
+PASS failed / one new attempt
+PASS cancel / drain 1-2
+PASS cancel / drain 2-1
+PASS disposal failure / reset
+PASS release / rollback / MLPS
+PASS profile / delivery and compliance
+PASS 13-node map / zoom / 4 simulations / gateway / tenant switch / review evidence / 4 risk scenarios
+en load []
+PASS unknown / 2 retries blocked / still unknown
+PASS paid / no second request
+PASS failed / one new attempt
+PASS cancel / drain 1-2
+PASS cancel / drain 2-1
+PASS disposal failure / reset
+PASS release / rollback / MLPS
+PASS profile / delivery and compliance
+PASS 13-node map / zoom / 4 simulations / gateway / tenant switch / review evidence / 4 risk scenarios
