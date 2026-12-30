@@ -170,4 +170,4 @@ q('#method').insertAdjacentHTML('beforeend',`<div id="sources8method" style="gri
 window.openBench=open;
 const choices=[...root.querySelectorAll('#research input')],answers=root.querySelectorAll('.decision span');function decide(){const en=document.documentElement.lang==='en';answers[0].textContent=choices[0].checked?(en?'Review the implementation plan against the confirmed rules.':'按已确认的规则评审实现方案。'):(en?'First use a prototype to clarify unresolved cases.':'先用原型验证尚未明确的边界，再决定实现方案。');answers[1].textContent=choices[1].checked?(en?'Require independent checks and human approval before release.':'涉及真实资金，要求独立验证和人工审批，不能只凭 Agent 自检放行。'):(en?'Check other risks and rollback options before deciding review depth.':'继续评估影响范围、可回滚性和其他风险，再决定验证强度。')}choices.forEach(c=>c.onchange=decide);decide();
 const lang=document.querySelector('.lang');lang.addEventListener('click',()=>{lang.hash=location.hash});
-})();</script><link rel="stylesheet" href="site.css"><script src="site.js"></script><script src="review91.js?v=0660cda"></script></html>
+})();</script><link rel="stylesheet" href="site.css"><script src="site.js"></script><script src="review91.js?v=0660cda-r2"></script></html>
