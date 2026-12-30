@@ -7,7 +7,7 @@ defaults.onclick=()=>{graphics.querySelector('select').value='high';graphics.que
 gear.title=gear.getAttribute('aria-label');
 function settings(on){gear.setAttribute('aria-expanded',on);gear.textContent=on?'×':'⚙';gear.setAttribute('aria-label',on?t('收起图形设置','Close graphics settings'):gear.title);panel.hidden=!on}
 gear.onclick=()=>settings(panel.hidden);
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){settings(false);gear.focus({preventScroll:true})}});
+addEventListener('message',e=>{if(e.data&&e.data.type==='agent-height'){const f=document.querySelector('.agent-shell iframe');if(f)f.style.height=Math.max(700,e.data.height)+'px'}});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){settings(false);gear.focus({preventScroll:true})}});
 document.addEventListener('click',e=>{if(!panel.hidden&&!rig.contains(e.target))settings(false)});
 mobile.onclick=()=>{settings(false);const on=rig.classList.toggle('show9');mobile.setAttribute('aria-expanded',on);mobile.textContent=t('探索 3D 技术架构','Explore 3D architecture')+(on?' −':' ＋');dispatchEvent(new Event('resize'))};
 const sections={overview:['jobs','edu'],engineering:['engineering'],ai:['ai'],product:['engineering']};

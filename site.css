@@ -24,3 +24,6 @@ header.screen{display:grid;grid-template-columns:49% 51%;align-items:center;padd
 @media screen{body[data-page=engineering] #build{display:none}}
 
 @media screen{.choices91>div{border-left:2px solid #367885;padding-left:16px;margin:16px 0}.choices91 b{color:#89f1dc}.choices91 p{margin:5px 0;color:#bccfe2;font-size:14px;line-height:1.8}}
+@media screen{.agent-shell{width:100%;margin:0 0 30px}.agent-shell iframe{display:block;width:100%;min-height:900px;height:1800px;border:0;background:#080f19}.agent-shell{overflow:hidden}}
+
+body[data-page=ai] #reading>[data-part=ai]{display:block!important}
