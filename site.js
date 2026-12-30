@@ -10,7 +10,7 @@ gear.onclick=()=>settings(panel.hidden);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){settings(false);gear.focus({preventScroll:true})}});
 document.addEventListener('click',e=>{if(!panel.hidden&&!rig.contains(e.target))settings(false)});
 mobile.onclick=()=>{settings(false);const on=rig.classList.toggle('show9');mobile.setAttribute('aria-expanded',on);mobile.textContent=t('探索 3D 技术架构','Explore 3D architecture')+(on?' −':' ＋');dispatchEvent(new Event('resize'))};
-const sections={overview:['jobs','edu'],engineering:['engineering'],ai:['engineering'],product:['engineering']};
+const sections={overview:['jobs','edu'],engineering:['engineering'],ai:['ai'],product:['engineering']};
 const routes={overview:['jobs','edu','projects','prs','stack','patents'],engineering:['plugin','timeout','demo'],ai:['method','progress','research','tools'],product:['douyin','authorStats','postList','radar84','onePost']};
 const captions={engineering:['01 / ENGINEERING',t('架构与工程','Architecture & Engineering')],ai:['02 / AI WORKFLOW','AI & Agent'],product:['03 / PRODUCT LAB',t('产品实验室','Product Lab')]};
 const bench=q('#engineering'),head=q('.labhead') ;
@@ -51,6 +51,8 @@ function render(){
  const id=location.hash.slice(1),key=Object.keys(routes).find(k=>k===id||routes[k].includes(id))||({hr:'overview',engineer:'engineering',engineering:'engineering',product:'product',ai:'ai'})[pref]||'overview';
  settings(false);document.body.dataset.page=key;
  all('#reading > [data-part]').forEach(el=>el.classList.toggle('off9',!sections[key].includes(el.dataset.part)));
+ const aiBlock=q('[data-part="ai"]'),legacy=q('#engineering');
+ if(aiBlock){aiBlock.hidden=key!=='ai';legacy.hidden=key==='ai'}
  all('.links a').forEach(a=>a.setAttribute('aria-current',a.hash==='#'+key?'page':'false'));q('.lang').search='?view='+key;q('.lang').hash=location.hash;
  if(id==='patents'){fold.closest('[data-part=jobs]').classList.remove('off9');fold.parentElement.open=true;fold.open=true}
  if(['prs','projects','stack'].includes(id))q(`[data-part=${id}]`).classList.remove('off9');
